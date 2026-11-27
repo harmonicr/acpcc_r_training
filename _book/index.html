@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Brendan Ansell">
+
+<title>R for Health Screening</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./01_base_r.html" rel="next">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-c93951935e1a9d3dc086caf449d88440.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./index.html">Preface</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">R for Health Screening</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01_base_r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Base R</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02_clean_join.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Cleaning and joining data</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03_rows_cols.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Modifying data rows and columns</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04_prep_data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Preparing the data</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05_many_sheets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Automating repetitive tasks and summarising data</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06_participation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Participation: from people to rates</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07_ggplot.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Charts with ggplot2</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08_report.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">From script to report</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A_ggplot_more.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">More ggplot2: real participation data</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./B_demo.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">The finished report</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./C_factors.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">What the factor?</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">In this chapter</h2>
+   
+  <ul>
+  <li><a href="#preface" id="toc-preface" class="nav-link active" data-scroll-target="#preface">Preface</a>
+  <ul class="collapse">
+  <li><a href="#chapter-outline" id="toc-chapter-outline" class="nav-link" data-scroll-target="#chapter-outline">Chapter outline</a></li>
+  <li><a href="#where-were-heading" id="toc-where-were-heading" class="nav-link" data-scroll-target="#where-were-heading">Where we’re heading</a></li>
+  <li><a href="#before-you-start" id="toc-before-you-start" class="nav-link" data-scroll-target="#before-you-start">Before you start</a></li>
+  <li><a href="#set-up-your-project-folder" id="toc-set-up-your-project-folder" class="nav-link" data-scroll-target="#set-up-your-project-folder">Set up your project folder</a></li>
+  <li><a href="#the-data" id="toc-the-data" class="nav-link" data-scroll-target="#the-data">The data</a></li>
+  <li><a href="#how-to-use-this-book" id="toc-how-to-use-this-book" class="nav-link" data-scroll-target="#how-to-use-this-book">How to use this book</a></li>
+  <li><a href="#getting-help" id="toc-getting-help" class="nav-link" data-scroll-target="#getting-help">Getting help</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">R for Health Screening</h1>
+<p class="subtitle lead">Wrangling, summarising and visualising epidemiological data</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Brendan Ansell </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">November 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="preface" class="level1 unnumbered">
+<h1 class="unnumbered">Preface</h1>
+<p>Welcome to ACPCC’s <strong>R for Health Screening</strong>!</p>
+<p>Screening epidemiology means getting data out of spreadsheets and register extracts, cleaning it, linking tables, and turning the result into counts, rates and charts. Doing those jobs using code rather than by hand makes them <strong>reproducible</strong> (run the script again next quarter), <strong>verifiable</strong> (every step is written down) and <strong>shareable</strong> (a colleague can read and re-run exactly what you did).</p>
+<p>R is a free programming language. The <strong>tidyverse</strong> suite of packages provides consistent, predictable and user-friendly functions that work on tabular (‘tidy’) data. The tidyverse lets analysts focus on the question at hand rather than the details of R programming, and makes data analysis efficient… or even fun!</p>
+<p>This book is for ACPCC staff who are new to R, or who’ve used it a little and want a firmer footing. You don’t need any coding experience.</p>
+<section id="chapter-outline" class="level2">
+<h2 class="anchored" data-anchor-id="chapter-outline">Chapter outline</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Chapter</th>
+<th style="text-align: left;">Covers</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><a href="01_base_r.html" class="quarto-xref"><span>1&nbsp; Base R</span></a></td>
+<td style="text-align: left;">R as a calculator, comparisons, variables, functions and help, data types, vectors and data frames</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="02_clean_join.html" class="quarto-xref"><span>2&nbsp; Cleaning and joining data</span></a></td>
+<td style="text-align: left;">Tidy data, reading Excel and CSV files, cleaning column names, the pipe <code>|&gt;</code>, checking unique values with <code>count()</code>, joining tables</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="03_rows_cols.html" class="quarto-xref"><span>3&nbsp; Modifying data rows and columns</span></a></td>
+<td style="text-align: left;"><code>filter()</code>, <code>select()</code>, <code>mutate()</code>, <code>arrange()</code>, <code>if_else()</code>, <code>case_when()</code>, working with dates, saving an output table</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="04_prep_data.html" class="quarto-xref"><span>4&nbsp; Preparing the data</span></a></td>
+<td style="text-align: left;">How the ready-made screening and map files were built: dates with times, <code>distinct()</code>, <code>save()</code>, geographic map boundaries with sf. For reference only: it was run once, and you don’t need to run it</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="05_many_sheets.html" class="quarto-xref"><span>5&nbsp; Automating repetitive tasks and summarising data</span></a></td>
+<td style="text-align: left;">Reading the same cell coordinates from 79 Excel sheets with <code>map_dfr()</code>, writing a function, <code>pivot_longer()</code>, <code>group_by()</code> and <code>summarise()</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="06_participation.html" class="quarto-xref"><span>6&nbsp; Participation: from people to rates</span></a></td>
+<td style="text-align: left;"><code>.rds</code> and <code>.rdata</code> files, checking joins with <code>anti_join()</code> and tidylog, <code>replace_na()</code>, counting people and TRUE values per group, rates from counts</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="07_ggplot.html" class="quarto-xref"><span>7&nbsp; Charts with ggplot2</span></a></td>
+<td style="text-align: left;">The grammar of graphics, histograms, bar charts, facets, combining plots with patchwork, <code>ggsave()</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="08_report.html" class="quarto-xref"><span>8&nbsp; From script to report</span></a></td>
+<td style="text-align: left;">Quarto documents, chunk options, numbers in sentences, tables with <code>kable()</code>, interactive charts with ggiraph, maps with sf</td>
+</tr>
+</tbody>
+</table>
+<p>Read the chapters in order: each one builds on the last. The exception is <a href="04_prep_data.html" class="quarto-xref"><span>4&nbsp; Preparing the data</span></a>, which you can skip and come back to: the chapters after it use the files it made, which are supplied with the course data (see <a href="#the-data">The data</a>, below).</p>
+</section>
+<section id="where-were-heading" class="level2">
+<h2 class="anchored" data-anchor-id="where-were-heading">Where we’re heading</h2>
+<p>By the end of the book you’ll be able to build a report like this one:</p>
+<blockquote class="blockquote">
+<p><strong><a href="./B_demo.html">Bowel screening in Victoria’s local government areas</a></strong> (<a href="B_demo.html" class="quarto-xref"><span>Appendix B — The finished report</span></a>, at the end of this book)</p>
+</blockquote>
+<p>It reads 79 Excel sheets of population estimates, links them to a register extract of invitations and returned kits, and turns the result into key findings, an interactive map and charts, and a methods section. Every number in its text is calculated by code, so when next year’s data arrives the whole report updates with one click.</p>
+<p>Each chapter from <a href="05_many_sheets.html" class="quarto-xref"><span>5&nbsp; Automating repetitive tasks and summarising data</span></a> onwards opens with a <em>Where this is going</em> box that points to the part of the report it builds:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Part of the report</th>
+<th style="text-align: left;">Built in</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">the person table: age, eligibility, LGA</td>
+<td style="text-align: left;"><a href="02_clean_join.html" class="quarto-xref"><span>2&nbsp; Cleaning and joining data</span></a>, <a href="03_rows_cols.html" class="quarto-xref"><span>3&nbsp; Modifying data rows and columns</span></a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">invited and returned lists, LGA boundaries</td>
+<td style="text-align: left;"><a href="04_prep_data.html" class="quarto-xref"><span>4&nbsp; Preparing the data</span></a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">population per LGA, the four largest LGAs</td>
+<td style="text-align: left;"><a href="05_many_sheets.html" class="quarto-xref"><span>5&nbsp; Automating repetitive tasks and summarising data</span></a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">participation by LGA and age group, exclusions</td>
+<td style="text-align: left;"><a href="06_participation.html" class="quarto-xref"><span>6&nbsp; Participation: from people to rates</span></a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">the histogram and the side-by-side figure</td>
+<td style="text-align: left;"><a href="07_ggplot.html" class="quarto-xref"><span>7&nbsp; Charts with ggplot2</span></a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">key findings, tables, tooltips and the map: the report itself</td>
+<td style="text-align: left;"><a href="08_report.html" class="quarto-xref"><span>8&nbsp; From script to report</span></a></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="before-you-start" class="level2">
+<h2 class="anchored" data-anchor-id="before-you-start">Before you start</h2>
+<p>You’ll need:</p>
+<ol type="1">
+<li><strong>R</strong> (version 4.5 or later), from <a href="https://cran.r-project.org" class="uri">https://cran.r-project.org</a></li>
+<li><strong>Positron</strong> or <strong>RStudio</strong>, the code editor apps that this book is designed for, from <a href="https://positron.posit.co" class="uri">https://positron.posit.co</a>. If you’ve used RStudio, Positron will feel familiar: a script editor, a console, and panels for your variables, plots and help.</li>
+<li>These packages, installed once by running the code below in the Console (the panel where R runs commands: see the editor tour in the next section):</li>
+</ol>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">'tidyverse'</span>, <span class="st">'janitor'</span>, <span class="st">'tidylog'</span>, <span class="st">'patchwork'</span>, <span class="st">'ggiraph'</span>, <span class="st">'sf'</span>, <span class="st">'rmarkdown'</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The tidyverse installs readxl, lubridate and scales along with it. rmarkdown lets Quarto run R code when it renders a report (<a href="08_report.html" class="quarto-xref"><span>8&nbsp; From script to report</span></a>).</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Tip
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Note that RStudio is mature software as of 2026, whereas Positron is under active development and so less easy to write specific instructions for. For a smooth transition, any users migrating from RStudio to Positron are encouraged to set up the <a href="https://positron.posit.co/migrate-rstudio-keybindings.html">RStudio Key Bindings</a> and read further <a href="https://positron.posit.co/migrate-rstudio.html">here</a>.</p>
+</div>
+</div>
+</section>
+<section id="set-up-your-project-folder" class="level2">
+<h2 class="anchored" data-anchor-id="set-up-your-project-folder">Set up your project folder</h2>
+<p>ACPCC staff can download the project folder (named <code>acpcc_r_training</code>), with the course data already in it, from the <code>TRAINING</code> sharepoint folder. If you have it, skip to step 2 below.</p>
+<p>Keep everything for this book in <strong>one folder</strong>: the data, your scripts and anything R writes out. R treats that folder as its starting point, so a path like <code>data_raw/lookup_tables.xlsx</code> means “the <code>data_raw</code> folder inside my project”. The same scripts can then run on any computer that has a copy of the folder.</p>
+<p>To set up a project folder yourself:</p>
+<ol type="1">
+<li><p><strong>Make the folder.</strong> Create a folder somewhere convenient, for example <code>Documents/acpcc_r_training</code>. Copy the course data into it (see <a href="#the-data">The data</a>, below), so it contains <code>data_raw/</code> and <code>data_processed/</code>. Add two empty folders, <code>scripts/</code> for your code and <code>charts/</code> for saved charts.</p></li>
+<li><p><strong>Open it in your editor.</strong></p>
+<ul>
+<li><strong>Positron:</strong> <em>File → Open Folder…</em> and choose the folder. If Positron asks whether you trust the authors of the files, choose <em>Yes</em>.</li>
+<li><strong>RStudio:</strong> <em>File → New Project… → Existing Directory</em>, choose the folder, then <em>Create Project</em>. RStudio adds an <code>.Rproj</code> file. Next time, double-click that file to reopen the project.</li>
+</ul></li>
+<li><p><strong>Check R is in the right place.</strong> In the Console, run:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># should end in your project folder, e.g. .../acpcc_r_training</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">getwd</span>()</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># should be TRUE</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="fu">file.exists</span>(<span class="st">'data_raw'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>If not, you’ve opened a single file rather than the folder: repeat step 2.</p></li>
+<li><p><strong>Start your first script.</strong> <em>File → New File → R File</em>, then save it in <code>scripts/</code> as <code>01_base_r.R</code>. This is where you type your code and run it, line by line, as you work through <a href="01_base_r.html" class="quarto-xref"><span>1&nbsp; Base R</span></a> (how to run a line is under <a href="#how-to-use-this-book">How to use this book</a>, below). Start a new script for each chapter. In <a href="08_report.html" class="quarto-xref"><span>8&nbsp; From script to report</span></a> you’ll make a Quarto document (<code>.qmd</code>) instead.</p></li>
+</ol>
+<p>The finished folder looks like this:</p>
+<pre><code>acpcc_r_training/
+├── data_raw/          the course data, as supplied: never edit these files
+├── data_processed/    tables saved by R, ready to reuse
+├── scripts/           your .R scripts (and .qmd reports), one per chapter
+└── charts/            charts saved with ggsave()</code></pre>
+<p>For a tour of the editor’s panels (script, Console, Environment, Plots, Help), see <a href="https://positron.posit.co/user-interface.html" class="uri">https://positron.posit.co/user-interface.html</a> for Positron, or the RStudio User Guide at <a href="https://docs.posit.co/ide/user/" class="uri">https://docs.posit.co/ide/user/</a>.</p>
+</section>
+<section id="the-data" class="level2">
+<h2 class="anchored" data-anchor-id="the-data">The data</h2>
+<p>The examples use data that looks like the data you work with. In <code>data_raw/</code>, the files as supplied:</p>
+<ul>
+<li><strong>AIHW tables.</strong> The <em>National Bowel Cancer Screening Program: monitoring report 2026</em> supplementary and appendix tables: real, published, aggregated data in Excel, with all the layout quirks that come with it (<a href="02_clean_join.html" class="quarto-xref"><span>2&nbsp; Cleaning and joining data</span></a>).</li>
+<li><strong>A register extract.</strong> A <strong>simulated</strong> extract from a bowel screening register: 12 linked CSV files (people, addresses, screening rounds, kit results and more). The structure is realistic, but every person and value is made up, so no result in this book describes real people (<a href="02_clean_join.html" class="quarto-xref"><span>2&nbsp; Cleaning and joining data</span></a> onwards).</li>
+<li><strong>Lookup tables.</strong> <code>lookup_tables.xlsx</code> translates the extract’s codes (sex, Indigenous status, kit result…) into labels.</li>
+<li><strong>Population Profiles.</strong> ACPCC’s <em>Victorian LGA Population Profiles</em> workbook: ABS estimated resident population, with one sheet for each of Victoria’s 79 local government areas (LGAs) (<a href="05_many_sheets.html" class="quarto-xref"><span>5&nbsp; Automating repetitive tasks and summarising data</span></a>).</li>
+</ul>
+<p>In <code>data_processed/</code>, files made from those by R:</p>
+<ul>
+<li><code>rde_person_sex_addr_age.rds</code>: the one-row-per-person table you build and save in <a href="03_rows_cols.html" class="quarto-xref"><span>3&nbsp; Modifying data rows and columns</span></a>. A copy is supplied, so later chapters work even if you skip ahead.</li>
+<li><code>invited_returned_FY25.rdata</code> and <code>vic_lga_2022.rds</code>: the screening lists and the LGA map boundaries, made in <a href="04_prep_data.html" class="quarto-xref"><span>4&nbsp; Preparing the data</span></a>.</li>
+</ul>
+<p>All file paths in this book are <strong>relative to the course project folder</strong>: <code>data_raw/lookup_tables.xlsx</code> means the <code>data_raw/</code> folder inside your project folder.</p>
+</section>
+<section id="how-to-use-this-book" class="level2">
+<h2 class="anchored" data-anchor-id="how-to-use-this-book">How to use this book</h2>
+<p>Code appears in grey blocks, with its output underneath, marked <code>#&gt;</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># This is a code block. Lines starting with # are comments</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="dv">1</span> <span class="sc">+</span> <span class="dv">1</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; [1] 2</code></pre>
+</div>
+</div>
+<p>To run it yourself, type the code into an R script, put your cursor on the line and press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> (<kbd>Cmd</kbd> + <kbd>Enter</kbd> on a Mac).</p>
+<p>Coloured boxes mark different kinds of material:</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Learning objectives, questions and tips
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>What each chapter covers (as learning objectives, or as the questions it answers), and good habits worth picking up early.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Where this is going
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Which part of the <a href="./B_demo.html">demo report</a> the chapter builds.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Common errors
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Mistakes that everyone makes, what the error looks like, and how to fix it.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Practice and going further (click to open)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Exercises and extra material. Answers are in a collapsed box inside: try the exercise before you open it.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Keyboard shortcuts
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Action</th>
+<th style="text-align: left;">Windows</th>
+<th style="text-align: left;">Mac</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Run the current line or selection</td>
+<td style="text-align: left;"><kbd>Ctrl</kbd> + <kbd>Enter</kbd></td>
+<td style="text-align: left;"><kbd>Cmd</kbd> + <kbd>Enter</kbd></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Assignment arrow <code>&lt;-</code></td>
+<td style="text-align: left;"><kbd>Alt</kbd> + <kbd>-</kbd></td>
+<td style="text-align: left;"><kbd>Option</kbd> + <kbd>-</kbd></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Pipe <code>|&gt;</code></td>
+<td style="text-align: left;"><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>M</kbd></td>
+<td style="text-align: left;"><kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>M</kbd></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Insert a section heading</td>
+<td style="text-align: left;"><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd></td>
+<td style="text-align: left;"><kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Comment or uncomment lines</td>
+<td style="text-align: left;"><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd></td>
+<td style="text-align: left;"><kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Format the document</td>
+<td style="text-align: left;"><kbd>Shift</kbd> + <kbd>Alt</kbd> + <kbd>F</kbd></td>
+<td style="text-align: left;"><kbd>Shift</kbd> + <kbd>Option</kbd> + <kbd>F</kbd></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Complete a name</td>
+<td style="text-align: left;"><kbd>Tab</kbd></td>
+<td style="text-align: left;"><kbd>Tab</kbd></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="getting-help" class="level2">
+<h2 class="anchored" data-anchor-id="getting-help">Getting help</h2>
+<p>Everyone who writes code gets stuck, all the time. When you do:</p>
+<ul>
+<li><strong>Read the error message.</strong> It usually names the function and the problem.</li>
+<li><strong>Open the help page:</strong> type <code>?function_name</code> in the console.</li>
+<li><strong>Ask an AI assistant to <em>explain</em> the error</strong>, not just fix it. Paste the code and the full message.</li>
+<li><strong>Search the web</strong> for the error text. Someone has almost always hit it before.</li>
+</ul>
+<p><strong>R for Data Science</strong> (<a href="https://r4ds.hadley.nz" class="uri">https://r4ds.hadley.nz</a>) is the definitive guide to data wrangling and visualisation with the tidyverse. Posit’s <a href="https://posit.co/resources/cheatsheets/">cheat sheets</a> are also very useful and worth printing out.</p>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./01_base_r.html" class="pagination-link" aria-label="Base R">
+        <span class="nav-page-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Base R</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

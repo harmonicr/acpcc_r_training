@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>2&nbsp; Cleaning and joining data – R for Health Screening</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./03_rows_cols.html" rel="next">
+<link href="./01_base_r.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-c93951935e1a9d3dc086caf449d88440.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./02_clean_join.html"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Cleaning and joining data</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">R for Health Screening</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01_base_r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Base R</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02_clean_join.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Cleaning and joining data</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03_rows_cols.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Modifying data rows and columns</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04_prep_data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Preparing the data</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05_many_sheets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Automating repetitive tasks and summarising data</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06_participation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Participation: from people to rates</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07_ggplot.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Charts with ggplot2</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08_report.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">From script to report</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A_ggplot_more.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">More ggplot2: real participation data</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./B_demo.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">The finished report</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./C_factors.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">What the factor?</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">In this chapter</h2>
+   
+  <ul>
+  <li><a href="#tidy-data-and-the-tidyverse" id="toc-tidy-data-and-the-tidyverse" class="nav-link active" data-scroll-target="#tidy-data-and-the-tidyverse"><span class="header-section-number">2.1</span> Tidy data and the tidyverse</a></li>
+  <li><a href="#reading-an-aihw-table-from-excel" id="toc-reading-an-aihw-table-from-excel" class="nav-link" data-scroll-target="#reading-an-aihw-table-from-excel"><span class="header-section-number">2.2</span> Reading an AIHW table from Excel</a></li>
+  <li><a href="#cleaning-clean_names-rename-fill-drop_na" id="toc-cleaning-clean_names-rename-fill-drop_na" class="nav-link" data-scroll-target="#cleaning-clean_names-rename-fill-drop_na"><span class="header-section-number">2.3</span> Cleaning: <code>clean_names()</code>, <code>rename()</code>, <code>fill()</code>, <code>drop_na()</code></a></li>
+  <li><a href="#the-pipe-or" id="toc-the-pipe-or" class="nav-link" data-scroll-target="#the-pipe-or"><span class="header-section-number">2.4</span> The pipe <code>|&gt;</code> (or <code>%&gt;%</code>)</a></li>
+  <li><a href="#a-register-extract" id="toc-a-register-extract" class="nav-link" data-scroll-target="#a-register-extract"><span class="header-section-number">2.5</span> A register extract</a></li>
+  <li><a href="#count-check-keys-and-codes" id="toc-count-check-keys-and-codes" class="nav-link" data-scroll-target="#count-check-keys-and-codes"><span class="header-section-number">2.6</span> <code>count()</code>: check keys and codes</a></li>
+  <li><a href="#joins-adding-columns-from-a-lookup-table" id="toc-joins-adding-columns-from-a-lookup-table" class="nav-link" data-scroll-target="#joins-adding-columns-from-a-lookup-table"><span class="header-section-number">2.7</span> Joins: adding columns from a lookup table</a></li>
+  <li><a href="#inner_join-and-anti_join-who-didnt-match" id="toc-inner_join-and-anti_join-who-didnt-match" class="nav-link" data-scroll-target="#inner_join-and-anti_join-who-didnt-match"><span class="header-section-number">2.8</span> <code>inner_join()</code> and <code>anti_join()</code>: who didn’t match?</a></li>
+  <li><a href="#expanding-joins-when-rows-multiply" id="toc-expanding-joins-when-rows-multiply" class="nav-link" data-scroll-target="#expanding-joins-when-rows-multiply"><span class="header-section-number">2.9</span> Expanding joins: when rows multiply</a></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">2.10</span> Summary</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span id="sec-clean-join" class="quarto-section-identifier"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Cleaning and joining data</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Real data rarely arrives ready to analyse. This chapter reads two kinds of it: an AIHW table laid out for people to read, and a register extract split across linked files. Then it cleans and links them.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Learning objectives
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>By the end of this chapter you can:</p>
+<ol type="1">
+<li>explain what makes data <em>tidy</em></li>
+<li>read an Excel sheet or a CSV file into R</li>
+<li>clean up column names, and fill in implied labels</li>
+<li>chain steps together with the pipe <code>|&gt;</code></li>
+<li>check a key column with <code>count()</code></li>
+<li>add labels from a lookup table with <code>left_join()</code></li>
+<li>spot (and prevent) a join that multiplies your rows</li>
+</ol>
+</div>
+</div>
+<section id="tidy-data-and-the-tidyverse" class="level2" data-number="2.1">
+<h2 data-number="2.1" class="anchored" data-anchor-id="tidy-data-and-the-tidyverse"><span class="header-section-number">2.1</span> Tidy data and the tidyverse</h2>
+<p>The <strong>tidyverse</strong> is a family of R packages for working with <strong>tidy data</strong>, which follows three rules:</p>
+<ol type="1">
+<li>every <strong>variable</strong> is a column</li>
+<li>every <strong>observation</strong> is a row</li>
+<li>every <strong>cell</strong> holds a single value</li>
+</ol>
+<p>Spreadsheets built for people to read, including many government data tables, often break these rules: titles and empty rows above the table, labels written once and “implied” for the rows below, totals and footnotes mixed in with the data. Most of this chapter is about putting the rules back.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># dplyr, tidyr, readr, ggplot2, lubridate, forcats, stringr...</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># installed with the tidyverse, but not loaded by library(tidyverse)</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(readxl)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># not part of tidyverse, but compatible. clean_names() and other cleaning helpers</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(janitor)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Inputs and outputs at the top
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Define the files a script reads and writes <strong>once, at the top</strong>. When a file moves or is renamed, there’s one line to fix. Paths are <strong>relative to the project folder</strong> (<code>data_raw/...</code>), so the script also runs on a colleague’s computer.</p>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>app_file  <span class="ot">&lt;-</span> <span class="st">'data_raw/AIHW-CAN-172-All-Appendix-Tables_2026_noENdash.xlsx'</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>supp_file <span class="ot">&lt;-</span> <span class="st">'data_raw/AIHW-CAN-172-All-Supplementary-Tables_2026_noENdash.xlsx'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="reading-an-aihw-table-from-excel" class="level2" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="reading-an-aihw-table-from-excel"><span class="header-section-number">2.2</span> Reading an AIHW table from Excel</h2>
+<p>With no other arguments, <code>read_excel()</code> reads the <strong>first sheet</strong> from cell A1. Here that’s the title page:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">read_excel</span>(app_file)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; # A tibble: 65 × 2
+#&gt;    ...1                                                            ...2         
+#&gt;    &lt;chr&gt;                                                           &lt;chr&gt;        
+#&gt;  1 National Bowel Cancer Screening Program: Monitoring report 2026 &lt;NA&gt;         
+#&gt;  2 Appendix tables                                                 &lt;NA&gt;         
+#&gt;  3 &lt;NA&gt;                                                            &lt;NA&gt;         
+#&gt;  4 46191                                                           &lt;NA&gt;         
+#&gt;  5 &lt;NA&gt;                                                            &lt;NA&gt;         
+#&gt;  6 &lt;NA&gt;                                                            &lt;NA&gt;         
+#&gt;  7 &lt;NA&gt;                                                            Contents     
+#&gt;  8 &lt;NA&gt;                                                            Table A2.1: …
+#&gt;  9 &lt;NA&gt;                                                            Table A2.2: …
+#&gt; 10 &lt;NA&gt;                                                            Table A2.3: …
+#&gt; # ℹ 55 more rows</code></pre>
+</div>
+</div>
+<p>Name the sheet, and <code>skip</code> the rows above the column names. AIHW tables have two blank rows and a title row on top, so <code>skip = 3</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>df_geog <span class="ot">&lt;-</span> <span class="fu">read_excel</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  app_file,</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">sheet =</span> <span class="st">'Table A3.4'</span>,</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">skip =</span> <span class="dv">3</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>df_geog</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; # A tibble: 23 × 5
+#&gt;    Area  ...2  Returned completed s…¹ Invitations (minus o…² `Participation (%)`
+#&gt;    &lt;chr&gt; &lt;chr&gt;                  &lt;dbl&gt;                  &lt;dbl&gt;               &lt;dbl&gt;
+#&gt;  1 Stat… NSW                   824554                2058670                40.1
+#&gt;  2 &lt;NA&gt;  Vic                   709430                1600529                44.3
+#&gt;  3 &lt;NA&gt;  Qld                   509686                1297365                39.3
+#&gt;  4 &lt;NA&gt;  WA                    288413                 669768                43.1
+#&gt;  5 &lt;NA&gt;  SA                    221483                 466976                47.4
+#&gt;  6 &lt;NA&gt;  Tas                    70485                 150990                46.7
+#&gt;  7 &lt;NA&gt;  ACT                    44810                  99276                45.1
+#&gt;  8 &lt;NA&gt;  NT                     12590                  46861                26.9
+#&gt;  9 Remo… Majo…                1847228                4428236                41.7
+#&gt; 10 &lt;NA&gt;  Inne…                 568155                1284358                44.2
+#&gt; # ℹ 13 more rows
+#&gt; # ℹ abbreviated names: ¹​`Returned completed screening test (N)`,
+#&gt; #   ²​`Invitations (minus opted and suspended (N))`</code></pre>
+</div>
+</div>
+<p>The column names contain spaces, brackets and <code>%</code>, and one is blank, so R calls it <code>...2</code>. They work, but you’d need backticks around them every time.</p>
+</section>
+<section id="cleaning-clean_names-rename-fill-drop_na" class="level2" data-number="2.3">
+<h2 data-number="2.3" class="anchored" data-anchor-id="cleaning-clean_names-rename-fill-drop_na"><span class="header-section-number">2.3</span> Cleaning: <code>clean_names()</code>, <code>rename()</code>, <code>fill()</code>, <code>drop_na()</code></h2>
+<p><code>clean_names()</code> makes every name lower case <code>snake_case</code>, with no spaces or symbols:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>df_geog_cleanname <span class="ot">&lt;-</span> <span class="fu">clean_names</span>(df_geog)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(df_geog_cleanname)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; [1] "area"                                   
+#&gt; [2] "x2"                                     
+#&gt; [3] "returned_completed_screening_test_n"    
+#&gt; [4] "invitations_minus_opted_and_suspended_n"
+#&gt; [5] "participation_percent"</code></pre>
+</div>
+</div>
+<p>Then give the columns short, descriptive names. <code>rename()</code> takes <code>new_name = column_position</code> or <code>new_name = current_name</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>df_geog_rate <span class="ot">&lt;-</span> <span class="fu">rename</span>(</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  df_geog_cleanname,</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">group =</span> <span class="dv">1</span>,</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">category =</span> <span class="dv">2</span>,</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">returned =</span> <span class="dv">3</span>,</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">invited =</span> <span class="dv">4</span>,</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">rate =</span> <span class="dv">5</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The <code>group</code> column has a label only on the first row of each block. <code>fill()</code> copies each label down into the empty cells below it:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>df_geog_rate <span class="ot">&lt;-</span> <span class="fu">fill</span>(df_geog_rate, group)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Finally, drop the Total and footnote rows, which have no <code>category</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(df_geog_rate)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; [1] 23</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>df_geog_rate <span class="ot">&lt;-</span> <span class="fu">drop_na</span>(df_geog_rate, category)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(df_geog_rate)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; [1] 20</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>df_geog_rate</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; # A tibble: 20 × 5
+#&gt;    group                 category       returned invited  rate
+#&gt;    &lt;chr&gt;                 &lt;chr&gt;             &lt;dbl&gt;   &lt;dbl&gt; &lt;dbl&gt;
+#&gt;  1 State and territory   NSW              824554 2058670  40.1
+#&gt;  2 State and territory   Vic              709430 1600529  44.3
+#&gt;  3 State and territory   Qld              509686 1297365  39.3
+#&gt;  4 State and territory   WA               288413  669768  43.1
+#&gt;  5 State and territory   SA               221483  466976  47.4
+#&gt;  6 State and territory   Tas               70485  150990  46.7
+#&gt;  7 State and territory   ACT               44810   99276  45.1
+#&gt;  8 State and territory   NT                12590   46861  26.9
+#&gt;  9 Remoteness area(a)    Major cities    1847228 4428236  41.7
+#&gt; 10 Remoteness area(a)    Inner regional   568155 1284358  44.2
+#&gt; 11 Remoteness area(a)    Outer regional   231327  570570  40.5
+#&gt; 12 Remoteness area(a)    Remote            23921   69329  34.5
+#&gt; 13 Remoteness area(a)    Very remote        8400   31724  26.5
+#&gt; 14 Remoteness area(a)    Unknown RA         2421    6218  38.9
+#&gt; 15 Socioeconomic area(a) 1 (lowest)       479100 1319918  36.3
+#&gt; 16 Socioeconomic area(a) 2                530788 1307558  40.6
+#&gt; 17 Socioeconomic area(a) 3                539542 1271953  42.4
+#&gt; 18 Socioeconomic area(a) 4                534184 1214677  44  
+#&gt; 19 Socioeconomic area(a) 5 (highest)      594085 1266490  46.9
+#&gt; 20 Socioeconomic area(a) Unknown SES        3752    9839  38.1</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Check what you dropped
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>drop_na(df_geog_rate, category)</code> removed 3 rows: the <strong>Total</strong> row and two footnotes. Here that’s what we want, because a Total row would be counted twice if we added the table up. But <code>drop_na()</code> removes rows without telling you which ones, so compare <code>nrow()</code> before and after.</p>
+</div>
+</div>
+</section>
+<section id="the-pipe-or" class="level2" data-number="2.4">
+<h2 data-number="2.4" class="anchored" data-anchor-id="the-pipe-or"><span class="header-section-number">2.4</span> The pipe <code>|&gt;</code> (or <code>%&gt;%</code>)</h2>
+<p>So far each step has saved a new object, and the next step has read it back. The <strong>pipe</strong> sends the result on its left into the function on its right. Read <code>|&gt;</code> as <strong>“and then”</strong>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># function(data)</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(df_geog_rate)</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="co"># data |&gt; function(): the same thing</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>df_geog_rate <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Here’s all of the reading and cleaning as one pipeline: <em>read, <strong>then</strong> clean the names, <strong>then</strong> rename, <strong>then</strong> fill, <strong>then</strong> drop.</em> There are no objects in between.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>df_geog_rate <span class="ot">&lt;-</span> <span class="fu">read_excel</span>(app_file, <span class="at">sheet =</span> <span class="st">'Table A3.4'</span>, <span class="at">skip =</span> <span class="dv">3</span>) <span class="sc">|&gt;</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">clean_names</span>() <span class="sc">|&gt;</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">group =</span> <span class="dv">1</span>, <span class="at">category =</span> <span class="dv">2</span>, <span class="at">returned =</span> <span class="dv">3</span>, <span class="at">invited =</span> <span class="dv">4</span>, <span class="at">rate =</span> <span class="dv">5</span>) <span class="sc">|&gt;</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fill</span>(group) <span class="sc">|&gt;</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">drop_na</span>(category)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>|&gt;</code> has been built into R since version 4.1. Older code and many online answers use <code>%&gt;%</code> from the magrittr package. For our purposes they do the same job.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Practice: clean a second AIHW table
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Read <code>'Table S3.2'</code> from <code>supp_file</code> (participation by state, sex and age) in a single pipeline. Open the sheet in Excel first:</p>
+<ul>
+<li>how many rows sit above the column names?</li>
+<li>which columns need <code>fill()</code>?</li>
+<li>are there Total or footnote rows to drop?</li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>One answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>aihw <span class="ot">&lt;-</span> <span class="fu">read_excel</span>(supp_file, <span class="at">sheet =</span> <span class="st">'Table S3.2'</span>, <span class="at">skip =</span> <span class="dv">3</span>) <span class="sc">|&gt;</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">clean_names</span>() <span class="sc">|&gt;</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">returned =</span> <span class="dv">4</span>, <span class="at">invited =</span> <span class="dv">5</span>, <span class="at">rate =</span> <span class="dv">6</span>) <span class="sc">|&gt;</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fill</span>(state, sex) <span class="sc">|&gt;</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">drop_na</span>(rate)</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>aihw</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; # A tibble: 162 × 6
+#&gt;    state sex     age   returned invited  rate
+#&gt;    &lt;chr&gt; &lt;chr&gt;   &lt;chr&gt;    &lt;dbl&gt;   &lt;dbl&gt; &lt;dbl&gt;
+#&gt;  1 NSW   Males   50-54    94028  308558  30.5
+#&gt;  2 NSW   Males   55-59    60059  173068  34.7
+#&gt;  3 NSW   Males   60-64    93885  240203  39.1
+#&gt;  4 NSW   Males   65-69    64750  141245  45.8
+#&gt;  5 NSW   Males   70-74    79785  164680  48.4
+#&gt;  6 NSW   Males   50-74   392507 1027754  38.2
+#&gt;  7 NSW   Females 50-54   105224  308486  34.1
+#&gt;  8 NSW   Females 55-59    67121  170899  39.3
+#&gt;  9 NSW   Females 60-64   104535  238016  43.9
+#&gt; 10 NSW   Females 65-69    70991  144129  49.3
+#&gt; # ℹ 152 more rows</code></pre>
+</div>
+</div>
+<p><a href="07_ggplot.html" class="quarto-xref"><span>Chapter 7</span></a> and <a href="A_ggplot_more.html" class="quarto-xref"><span>Appendix A</span></a> draw charts from this table.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="a-register-extract" class="level2" data-number="2.5">
+<h2 data-number="2.5" class="anchored" data-anchor-id="a-register-extract"><span class="header-section-number">2.5</span> A register extract</h2>
+<p>The register extract (simulated) is 12 linked CSV files, one per table. Each table has its own <strong>grain</strong> (one row per person, per address, per screening round…), and the tables link through <strong>key</strong> columns such as <code>RegisterReferenceNumber</code>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>rde_dir <span class="ot">&lt;-</span> <span class="st">'data_raw/RDE/RDE - Bowel/'</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="fu">list.files</span>(rde_dir)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt;  [1] "AddressValidated.csv"        "Alerts.csv"                 
+#&gt;  [3] "BowelDefer.csv"              "BowelOptOut.csv"            
+#&gt;  [5] "Claims.csv"                  "Colonoscopy.csv"            
+#&gt;  [7] "FOBTResult.csv"              "Histopathology.csv"         
+#&gt;  [9] "OutboundLetter.csv"          "Person.csv"                 
+#&gt; [11] "PFUFColonoscopyFollowUp.csv" "ScreeningRound.csv"</code></pre>
+</div>
+</div>
+<p><code>file.path()</code> joins a folder and a file name into one path. We read <strong>every column as text</strong> (<code>'c'</code> = character), so nothing is guessed: IDs keep any leading zeros, and codes such as <code>'22'</code> stay codes rather than numbers.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>person <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">file.path</span>(rde_dir, <span class="st">'Person.csv'</span>),</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>  <span class="co"># every column as character</span></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">col_types =</span> <span class="fu">cols</span>(<span class="at">.default =</span> <span class="st">'c'</span>)</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a><span class="co"># one line per column: name, type, first values</span></span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>person <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; Rows: 10,000
+#&gt; Columns: 12
+#&gt; $ RegisterReferenceNumber        &lt;chr&gt; "1819398821", "1401275180", "1358648391…
+#&gt; $ Sex                            &lt;chr&gt; "2", "2", "2", "1", "2", "2", "1", "2",…
+#&gt; $ DateOfBirth                    &lt;chr&gt; "1949-11-22", "1974-05-22", "1968-09-11…
+#&gt; $ DateOfBirthAccuracy            &lt;chr&gt; "AAA", "AAA", "AAA", "AAA", "AAA", "AAA…
+#&gt; $ IndigenousStatusLastIdentified &lt;chr&gt; "4", "4", "4", "4", "4", "4", "4", "4",…
+#&gt; $ IndigenousStatusEverIdentified &lt;chr&gt; "0", "0", "0", "0", "0", "0", "0", "0",…
+#&gt; $ LanguageSpokenInTheHome        &lt;chr&gt; "1201", "7104", "1201", "1201", "2401",…
+#&gt; $ CountryOfBirth                 &lt;chr&gt; NA, "6101", "1101", "7103", "3104", "21…
+#&gt; $ DeathFlag                      &lt;chr&gt; "0", "0", "0", NA, "0", "0", "0", "0", …
+#&gt; $ DateOfDeath                    &lt;chr&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA,…
+#&gt; $ DateOfDeathAccuracy            &lt;chr&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA,…
+#&gt; $ LastUpdated                    &lt;chr&gt; "2023-07-15 13:56:10.501", "2026-01-31 …</code></pre>
+</div>
+</div>
+</section>
+<section id="count-check-keys-and-codes" class="level2" data-number="2.6">
+<h2 data-number="2.6" class="anchored" data-anchor-id="count-check-keys-and-codes"><span class="header-section-number">2.6</span> <code>count()</code>: check keys and codes</h2>
+<p><code>count()</code> gives the number of rows for each unique value. It’s the quickest check there is. <code>sort = TRUE</code> puts the most common value first.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="co"># How many rows per person?</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>person <span class="sc">|&gt;</span> <span class="fu">count</span>(RegisterReferenceNumber, <span class="at">sort =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; # A tibble: 10,000 × 2
+#&gt;    RegisterReferenceNumber     n
+#&gt;    &lt;chr&gt;                   &lt;int&gt;
+#&gt;  1 1000139904                  1
+#&gt;  2 1000174591                  1
+#&gt;  3 1000409256                  1
+#&gt;  4 1000412233                  1
+#&gt;  5 1000473105                  1
+#&gt;  6 1000526443                  1
+#&gt;  7 1000749569                  1
+#&gt;  8 1000820208                  1
+#&gt;  9 1001323866                  1
+#&gt; 10 1001343527                  1
+#&gt; # ℹ 9,990 more rows</code></pre>
+</div>
+</div>
+<p>The top count is 1, so every person appears once: <code>RegisterReferenceNumber</code> is a <strong>unique key</strong> for this table.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>person <span class="sc">|&gt;</span> <span class="fu">count</span>(Sex)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; # A tibble: 4 × 2
+#&gt;   Sex       n
+#&gt;   &lt;chr&gt; &lt;int&gt;
+#&gt; 1 1      4999
+#&gt; 2 2      4959
+#&gt; 3 3        23
+#&gt; 4 9        19</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>person <span class="sc">|&gt;</span> <span class="fu">count</span>(IndigenousStatusLastIdentified)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; # A tibble: 7 × 2
+#&gt;   IndigenousStatusLastIdentified     n
+#&gt;   &lt;chr&gt;                          &lt;int&gt;
+#&gt; 1 1                                237
+#&gt; 2 2                                 31
+#&gt; 3 3                                 29
+#&gt; 4 4                               8615
+#&gt; 5 6                                193
+#&gt; 6 9                                665
+#&gt; 7 &lt;NA&gt;                             230</code></pre>
+</div>
+</div>
+<p>These columns hold <strong>codes</strong>. A lookup table tells us what they mean.</p>
+</section>
+<section id="joins-adding-columns-from-a-lookup-table" class="level2" data-number="2.7">
+<h2 data-number="2.7" class="anchored" data-anchor-id="joins-adding-columns-from-a-lookup-table"><span class="header-section-number">2.7</span> Joins: adding columns from a lookup table</h2>
+<p><code>lookup_tables.xlsx</code> has one sheet per code set: <code>FOBT</code>, <code>Sex</code>, <code>Indig</code> and <code>Lang</code>.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/dplyr_joins.png" class="img-fluid figure-img" style="width:70.0%"></p>
+<figcaption>The four mutating joins. <code>left_join()</code> is the one you’ll use most: it keeps every row of the left table, and adds the right table’s columns wherever the keys match.</figcaption>
+</figure>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Common error: joining text to numbers
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Excel stores the <code>Sex</code> sheet’s <code>code</code> column as <strong>numbers</strong>, but we read <code>person$Sex</code> as <strong>text</strong>. A join won’t match the two:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>sex_lookup <span class="ot">&lt;-</span> <span class="fu">read_excel</span>(<span class="st">'data_raw/lookup_tables.xlsx'</span>, <span class="at">sheet =</span> <span class="st">'Sex'</span>)</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a><span class="fu">left_join</span>(person, sex_lookup, <span class="at">by =</span> <span class="fu">join_by</span>(Sex <span class="sc">==</span> code))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-error">
+<pre><code>#&gt; Error in `left_join()`:
+#&gt; ! Can't join `x$Sex` with `y$code` due to incompatible types.
+#&gt; ℹ `x$Sex` is a &lt;character&gt;.
+#&gt; ℹ `y$code` is a &lt;double&gt;.</code></pre>
+</div>
+</div>
+<p>The message says it all: <code>x$Sex</code> is a <code>&lt;character&gt;</code>, <code>y$code</code> is a <code>&lt;double&gt;</code>. Fix it by reading the lookup as text too.</p>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>sex_lookup <span class="ot">&lt;-</span> <span class="fu">read_excel</span>(</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">'data_raw/lookup_tables.xlsx'</span>,</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">sheet =</span> <span class="st">'Sex'</span>,</span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>  <span class="co"># every column as text, to match person</span></span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">col_types =</span> <span class="st">'text'</span></span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a>sex_lookup</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; # A tibble: 4 × 2
+#&gt;   code  sex_label 
+#&gt;   &lt;chr&gt; &lt;chr&gt;     
+#&gt; 1 1     Male      
+#&gt; 2 2     Female    
+#&gt; 3 3     Other     
+#&gt; 4 9     Not stated</code></pre>
+</div>
+</div>
+<p><code>left_join(left, right, by = ...)</code> keeps <strong>every row of the left table</strong>. <code>join_by(Sex == code)</code> means “<code>Sex</code> on the left matches <code>code</code> on the right”. The two names don’t need to be the same.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>person_sex <span class="ot">&lt;-</span> <span class="fu">left_join</span>(</span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>  <span class="co"># left: keep all of these rows</span></span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>  person,</span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>  <span class="co"># right: add its columns</span></span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>  sex_lookup,</span>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>  <span class="co"># left column == right column</span></span>
+<span id="cb35-7"><a href="#cb35-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">by =</span> <span class="fu">join_by</span>(Sex <span class="sc">==</span> code)</span>
+<span id="cb35-8"><a href="#cb35-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb35-9"><a href="#cb35-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-10"><a href="#cb35-10" aria-hidden="true" tabindex="-1"></a>person_sex <span class="sc">|&gt;</span> <span class="fu">count</span>(sex_label)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; # A tibble: 4 × 2
+#&gt;   sex_label      n
+#&gt;   &lt;chr&gt;      &lt;int&gt;
+#&gt; 1 Female      4959
+#&gt; 2 Male        4999
+#&gt; 3 Not stated    19
+#&gt; 4 Other         23</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="co"># count() on two columns lists every unique PAIR:</span></span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a><span class="co"># a quick check that each code got the right label</span></span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>person_sex <span class="sc">|&gt;</span> <span class="fu">count</span>(Sex, sex_label)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; # A tibble: 4 × 3
+#&gt;   Sex   sex_label      n
+#&gt;   &lt;chr&gt; &lt;chr&gt;      &lt;int&gt;
+#&gt; 1 1     Male        4999
+#&gt; 2 2     Female      4959
+#&gt; 3 3     Other         23
+#&gt; 4 9     Not stated    19</code></pre>
+</div>
+</div>
+</section>
+<section id="inner_join-and-anti_join-who-didnt-match" class="level2" data-number="2.8">
+<h2 data-number="2.8" class="anchored" data-anchor-id="inner_join-and-anti_join-who-didnt-match"><span class="header-section-number">2.8</span> <code>inner_join()</code> and <code>anti_join()</code>: who didn’t match?</h2>
+<p><code>left_join()</code> keeps rows that <strong>didn’t</strong> match, and gives them <code>NA</code> in the new columns. Two other joins help you find those rows:</p>
+<ul>
+<li><code>inner_join()</code> keeps <strong>only</strong> rows that match on both sides</li>
+<li><code>anti_join()</code> keeps the left table’s rows that have <strong>no</strong> match. It adds no columns, so it’s a checking tool.</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>indig_lookup <span class="ot">&lt;-</span> <span class="fu">read_excel</span>(</span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">'data_raw/lookup_tables.xlsx'</span>,</span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">sheet =</span> <span class="st">'Indig'</span>,</span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">col_types =</span> <span class="st">'text'</span></span>
+<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>indig_lookup</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; # A tibble: 7 × 2
+#&gt;   code  indigenous            
+#&gt;   &lt;chr&gt; &lt;chr&gt;                 
+#&gt; 1 1     Aboriginal            
+#&gt; 2 2     Torres Strait Islander
+#&gt; 3 3     Both                  
+#&gt; 4 4     Neither               
+#&gt; 5 5     South Sea Islander    
+#&gt; 6 6     Declined / not stated 
+#&gt; 7 9     Declined / not stated</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>by_indig <span class="ot">&lt;-</span> <span class="fu">join_by</span>(IndigenousStatusLastIdentified <span class="sc">==</span> code)</span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a><span class="fu">left_join</span>(person, indig_lookup, <span class="at">by =</span> by_indig) <span class="sc">|&gt;</span></span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">nrow</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; [1] 10000</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">inner_join</span>(person, indig_lookup, <span class="at">by =</span> by_indig) <span class="sc">|&gt;</span></span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">nrow</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; [1] 9770</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Who went missing?</span></span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a><span class="fu">anti_join</span>(person, indig_lookup, <span class="at">by =</span> by_indig) <span class="sc">|&gt;</span></span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(IndigenousStatusLastIdentified)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; # A tibble: 1 × 2
+#&gt;   IndigenousStatusLastIdentified     n
+#&gt;   &lt;chr&gt;                          &lt;int&gt;
+#&gt; 1 &lt;NA&gt;                             230</code></pre>
+</div>
+</div>
+<p>The 230 people with a <strong>missing</strong> status have no match, so <code>inner_join()</code> quietly drops them. Get into the habit of running <code>anti_join()</code> after a join: it shows who’s missing from your result.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Practice: add Indigenous status
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Add an <code>indigenous</code> column to <code>person_sex</code> with <code>left_join()</code>, then <code>count()</code> it. Codes <code>6</code> and <code>9</code> share a label. Why might the register keep them separate?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="fu">left_join</span>(person_sex, indig_lookup, <span class="at">by =</span> by_indig) <span class="sc">|&gt;</span></span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(IndigenousStatusLastIdentified, indigenous)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; # A tibble: 7 × 3
+#&gt;   IndigenousStatusLastIdentified indigenous                 n
+#&gt;   &lt;chr&gt;                          &lt;chr&gt;                  &lt;int&gt;
+#&gt; 1 1                              Aboriginal               237
+#&gt; 2 2                              Torres Strait Islander    31
+#&gt; 3 3                              Both                      29
+#&gt; 4 4                              Neither                 8615
+#&gt; 5 6                              Declined / not stated    193
+#&gt; 6 9                              Declined / not stated    665
+#&gt; 7 &lt;NA&gt;                           &lt;NA&gt;                     230</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="expanding-joins-when-rows-multiply" class="level2" data-number="2.9">
+<h2 data-number="2.9" class="anchored" data-anchor-id="expanding-joins-when-rows-multiply"><span class="header-section-number">2.9</span> Expanding joins: when rows multiply</h2>
+<p>Now read the addresses and check the key:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>address <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(</span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">file.path</span>(rde_dir, <span class="st">'AddressValidated.csv'</span>),</span>
+<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">col_types =</span> <span class="fu">cols</span>(<span class="at">.default =</span> <span class="st">'c'</span>)</span>
+<span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb49-5"><a href="#cb49-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb49-6"><a href="#cb49-6" aria-hidden="true" tabindex="-1"></a>address <span class="sc">|&gt;</span> <span class="fu">count</span>(RegisterReferenceNumber, <span class="at">sort =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; # A tibble: 10,000 × 2
+#&gt;    RegisterReferenceNumber     n
+#&gt;    &lt;chr&gt;                   &lt;int&gt;
+#&gt;  1 1002253564                  4
+#&gt;  2 1003306327                  4
+#&gt;  3 1030901354                  4
+#&gt;  4 1035572900                  4
+#&gt;  5 1057509000                  4
+#&gt;  6 1057729258                  4
+#&gt;  7 1073547403                  4
+#&gt;  8 1091147485                  4
+#&gt;  9 1100606326                  4
+#&gt; 10 1108005835                  4
+#&gt; # ℹ 9,990 more rows</code></pre>
+</div>
+</div>
+<p>Some people have <strong>4</strong> addresses (home and postal, old and new), so <code>RegisterReferenceNumber</code> is <strong>not</strong> unique here. See what a join does:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>person_address <span class="ot">&lt;-</span> <span class="fu">left_join</span>(</span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>  person,</span>
+<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a>  address,</span>
+<span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">by =</span> <span class="fu">join_by</span>(RegisterReferenceNumber)</span>
+<span id="cb51-5"><a href="#cb51-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb51-6"><a href="#cb51-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb51-7"><a href="#cb51-7" aria-hidden="true" tabindex="-1"></a><span class="co"># 10,000 people</span></span>
+<span id="cb51-8"><a href="#cb51-8" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(person)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; [1] 10000</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 15,609 rows!</span></span>
+<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(person_address)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; [1] 15609</code></pre>
+</div>
+</div>
+<p>Each person now has one row <strong>per matching address</strong>. Count rows now, and some people are counted up to four times.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Common error: the silent row explosion
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This is the most common join mistake, and R doesn’t raise an error when you make it. A <code>left_join()</code> onto a table with <strong>one row per key</strong> should leave <code>nrow()</code> unchanged. Check <code>nrow()</code> before and after every join, or let R check for you with <code>relationship =</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="fu">left_join</span>(</span>
+<span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a>  person,</span>
+<span id="cb55-3"><a href="#cb55-3" aria-hidden="true" tabindex="-1"></a>  address,</span>
+<span id="cb55-4"><a href="#cb55-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">by =</span> <span class="fu">join_by</span>(RegisterReferenceNumber),</span>
+<span id="cb55-5"><a href="#cb55-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">relationship =</span> <span class="st">'one-to-one'</span></span>
+<span id="cb55-6"><a href="#cb55-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-error">
+<pre><code>#&gt; Error in `left_join()`:
+#&gt; ! Each row in `x` must match at most 1 row in `y`.
+#&gt; ℹ Row 1 of `x` matches multiple rows in `y`.</code></pre>
+</div>
+</div>
+<ul>
+<li><code>'one-to-one'</code>: each key appears at most once on <strong>both</strong> sides</li>
+<li><code>'many-to-one'</code>: a lookup table, where many people share one code</li>
+</ul>
+</div>
+</div>
+<p><a href="03_rows_cols.html" class="quarto-xref"><span>Chapter 3</span></a> fixes this join by <code>filter()</code>ing the addresses down to one current home address per person.</p>
+</section>
+<section id="summary" class="level2" data-number="2.10">
+<h2 data-number="2.10" class="anchored" data-anchor-id="summary"><span class="header-section-number">2.10</span> Summary</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">You want to…</th>
+<th style="text-align: left;">Use</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">read an Excel sheet</td>
+<td style="text-align: left;"><code>read_excel(file, sheet =, skip =)</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">read a CSV, every column as text</td>
+<td style="text-align: left;"><code>read_csv(file, col_types = cols(.default = 'c'))</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">build a file path</td>
+<td style="text-align: left;"><code>file.path(folder, file)</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">tidy column names</td>
+<td style="text-align: left;"><code>clean_names()</code>, <code>rename()</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">fill implied labels down</td>
+<td style="text-align: left;"><code>fill()</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">drop rows with a missing value</td>
+<td style="text-align: left;"><code>drop_na()</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">chain steps</td>
+<td style="text-align: left;"><code>|&gt;</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">count rows per value</td>
+<td style="text-align: left;"><code>count(column, sort = TRUE)</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">add columns from another table</td>
+<td style="text-align: left;"><code>left_join(x, y, by = join_by(a == b))</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">keep matches only, or find non-matches</td>
+<td style="text-align: left;"><code>inner_join()</code>, <code>anti_join()</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">check a join’s shape</td>
+<td style="text-align: left;"><code>relationship = 'one-to-one'</code> or <code>'many-to-one'</code></td>
+</tr>
+</tbody>
+</table>
+<p>Further reading: <em>R for Data Science</em>, chapters 5 (Data tidying), 7 (Data import) and 19 (Joins), and the dplyr join reference at <a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="uri">https://dplyr.tidyverse.org/reference/mutate-joins.html</a>.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./01_base_r.html" class="pagination-link" aria-label="Base R">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Base R</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./03_rows_cols.html" class="pagination-link" aria-label="Modifying data rows and columns">
+        <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Modifying data rows and columns</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
