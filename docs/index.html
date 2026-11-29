@@ -442,8 +442,10 @@ Tip
 <pre><code>acpcc_r_training/
 ├── data_raw/          the course data, as supplied: never edit these files
 ├── data_processed/    tables saved by R, ready to reuse
-├── scripts/           your .R scripts (and .qmd reports), one per chapter
-└── charts/            charts saved with ggsave()</code></pre>
+├── scripts/           your .R scripts, one per chapter
+├── charts/            charts saved with ggsave()
+└── quarto_report_demo.qmd   Quarto reports (.qmd) go here, at the top</code></pre>
+<p>Quarto reports are the exception to “scripts in <code>scripts/</code>”. Quarto runs a report’s code from the folder the <code>.qmd</code> is saved in, so save reports at the top of the project folder, where <code>data_raw/...</code> paths work (<a href="08_report.html" class="quarto-xref"><span>8&nbsp; From script to report</span></a>).</p>
 <p>For a tour of the editor’s panels (script, Console, Environment, Plots, Help), see <a href="https://positron.posit.co/user-interface.html" class="uri">https://positron.posit.co/user-interface.html</a> for Positron, or the RStudio User Guide at <a href="https://docs.posit.co/ide/user/" class="uri">https://docs.posit.co/ide/user/</a>.</p>
 </section>
 <section id="the-data" class="level2">
